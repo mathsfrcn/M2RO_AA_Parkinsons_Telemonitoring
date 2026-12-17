@@ -1,0 +1,180 @@
+\documentclass[runningheads]{llncs}
+
+% --- Encodage, police et langue ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage{amsmath}
+
+% --- Mise en page ---
+\usepackage[top=3cm, bottom=3cm, left=3.5cm, right=3.5cm]{geometry}
+\usepackage{ragged2e}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{comment}
+
+% --- Mathématiques ---
+\usepackage{amsmath, amssymb, amsfonts, mathtools}
+\usepackage{mathrsfs}
+\usepackage{stmaryrd}
+\usepackage{systeme}
+
+% --- Tableaux, figures et couleurs ---
+\usepackage{graphicx, multirow}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{cellspace}
+\usepackage{adjustbox}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{caption}
+
+% --- Schémas, encadrés et acronymes ---
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usepackage{tkz-graph}
+\usepackage{tcolorbox}
+\usepackage{mdframed}
+\usepackage{acronym}
+
+% --- Code et algorithmes ---
+\usepackage{listings}
+\usepackage{fancyvrb}
+\usepackage[ruled, vlined, linesnumbered, french]{algorithm2e}
+\DontPrintSemicolon
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+% Palette de couleurs sobre et lisible (compatible impression N&B)
+\definecolor{colBlue}{RGB}{31, 119, 180}
+\definecolor{colOrange}{RGB}{230, 126, 34}
+\definecolor{colGreen}{RGB}{39, 174, 96}
+\definecolor{colRed}{RGB}{192, 57, 43}
+\definecolor{colGray}{RGB}{140, 140, 140}
+
+% --- Liens hypertextes (à charger en dernier) ---
+\usepackage[linkbordercolor=white]{hyperref}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+
+\begin{document}
+
+\title{
+    \vspace{-1.2cm}
+    \includegraphics[height=1.8cm]{images/logo_ENAC.jpg}\\[0.6cm]
+    Compte-rendu de projet \\
+    Optimisation sous incertitude
+    }
+    
+\titlerunning{Optimisation sous incertitude}
+
+\author{Mathis Francine-Habas \and Marco Sanfilippo}
+\authorrunning{M. Francine-Habas et al.}
+
+\institute{École Nationale de l'Aviation Civile\\
+Université de Toulouse\\
+31062 Toulouse, France\\
+\email{\{mathis.francine-habas, marco.sanfilippo\}@univ-tlse3.fr}}
+
+\maketitle
+
+\section{Introduction}
+
+\begin{figure}
+    %\centering
+    \begin{align}
+        \min \quad & z && \tag{1} \\
+        \text{s.c.} \quad & T_i \geq e_i && \forall i \in P \tag{2} \\
+        & T_i \leq d_i && \forall i \in P \tag{3} \\
+        & T_j \geq T_i + s_{ij} x_{ij} - M_{ij} (1 - x_{ij}) && \forall i,j \in P, i \neq j \tag{4} \\
+        & L_i \geq T_i - t_i && \forall i \in P \tag{5} \\
+        & E_i \geq t_i - T_i && \forall i \in P \tag{6} \\
+        & x_{ij} \in \{0,1\} && \forall i,j \in P, i \neq j \tag{7} \\
+        & y_{ir} \in \{0,1\} && \forall i \in P, \forall r \in R \tag{8} \\
+        & L_i, E_i, T_i \geq 0 && \forall i \in P \tag{9}
+    \end{align}
+    \caption{Modélisation PLNE du problème statique déterministe}
+    \label{fig:placeholder}
+\end{figure}
+
+
+
+
+
+\section{Le problème stochastique}
+
+Les dates d'arrivée au plus tôt, au plus tard et préférentielles $e_i$, $d_i$ et $t_i$ suivent maintenant des scénarios discrets. Une probabilité $\pi_s\geq 0$ est associée à chaque scénarios $s\in S$ de telle sorte que $\sum_{s\in S}\pi_s= 1$.
+
+
+notion variables here and now /wait and see :
+On considère ici que les contraintes de planification imposent de définir l'affectation des avions aux pistes et l'ordre d'atterrissage des avions avant de connaitre précisément leurs dates d'arrivée. Les dates d'atterrissage effectives seront décalées en fonction du scénario réalisé.
+
+
+\begin{figure}[H]
+    \begin{align}
+        \min \quad & \sum_{s \in S} \pi_s \sum_{i \in P} \left( g_i L_{is} + h_i E_{is} \right) && \tag{1} \\
+        \text{s.c.} \quad & \sum_{r \in R} y_{ir} = 1 && \forall i \in P \tag{2} \\
+        & x_{ij} + x_{ji} \geq y_{ir} + y_{jr} - 1 && \forall i,j \in P,\ i < j,\ \forall r \in R \tag{3} \\
+        & T_{is} \geq e_{is} && \forall i \in P,\ \forall s \in S \tag{4} \\
+        & T_{is} \leq d_{is} && \forall i \in P,\ \forall s \in S \tag{5} \\
+        & T_{js} \geq T_{is} + s_{ij} x_{ij} - M_{ijs} (1 - x_{ij}) && \forall i,j \in P,\ i \neq j,\ \forall s \in S \tag{6} \\
+        & L_{is} \geq T_{is} - t_{is} && \forall i \in P,\ \forall s \in S \tag{7} \\
+        & E_{is} \geq t_{is} - T_{is} && \forall i \in P,\ \forall s \in S \tag{8} \\
+        & x_{ij} \in \{0,1\} && \forall i,j \in P,\ i \neq j \tag{9} \\
+        & y_{ir} \in \{0,1\} && \forall i \in P,\ \forall r \in R \tag{10} \\
+        & L_{is}, E_{is}, T_{is} \geq 0 && \forall i \in P,\ \forall s \in S \tag{11}
+    \end{align}
+    \caption{Modélisation PLNE du problème stochastique à deux niveaux}
+    \label{fig:plne_stochastique}
+\end{figure}
+
+\section{Le problème robuste}
+
+\begin{figure}[H]
+    \begin{align}
+        \min \quad & z && \tag{1} \\
+        \text{s.c.} \quad & z \geq \sum_{i \in P} \left( g_i L_{is} + h_i E_{is} \right) && \forall s \in S \tag{2} \\
+        & \sum_{r \in R} y_{ir} = 1 && \forall i \in P \tag{3} \\
+        & x_{ij} + x_{ji} \geq y_{ir} + y_{jr} - 1 && \forall i,j \in P,\ i < j,\ \forall r \in R \tag{4} \\
+        & T_{is} \geq e_{is} && \forall i \in P,\ \forall s \in S \tag{5} \\
+        & T_{is} \leq d_{is} && \forall i \in P,\ \forall s \in S \tag{6} \\
+        & T_{js} \geq T_{is} + s_{ij} x_{ij} - M_{ijs} (1 - x_{ij}) && \forall i,j \in P,\ i \neq j,\ \forall s \in S \tag{7} \\
+        & L_{is} \geq T_{is} - t_{is} && \forall i \in P,\ \forall s \in S \tag{8} \\
+        & E_{is} \geq t_{is} - T_{is} && \forall i \in P,\ \forall s \in S \tag{9} \\
+        & x_{ij} \in \{0,1\} && \forall i,j \in P,\ i \neq j \tag{10} \\
+        & y_{ir} \in \{0,1\} && \forall i \in P,\ \forall r \in R \tag{11} \\
+        & L_{is}, E_{is}, T_{is} \geq 0 && \forall i \in P,\ \forall s \in S \tag{12} \\
+        & z \geq 0 && \tag{13}
+    \end{align}
+    \caption{Modélisation PLNE du problème robuste}
+    \label{fig:plne_robuste}
+\end{figure}
+
+
+\section{Le problème \textit{online}}
+
+
+
+\section{Conclusion \& Limites}
+
+
+\begin{thebibliography}{9}
+    %\bibitem{fischetti2010}
+    %Fischetti, M., Salvagnin, D., Zanette, A.: A note on the selection of Benders' cuts. \emph{Mathematical Programming}, 124(1--2), 175--182 (2010)
+\end{thebibliography}
+
+\appendix
+
+\end{document}
